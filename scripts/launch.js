@@ -20,7 +20,7 @@ if (!electronPath || !fs.existsSync(electronPath)) {
 const env = { ...process.env };
 delete env.ELECTRON_RUN_AS_NODE;
 
-const args = [path.resolve(__dirname, '..')];
+const args = [path.resolve(__dirname, '..', 'src', 'main', 'main.js')];
 if (process.platform === 'linux' && process.env.AEGISONION_NO_SANDBOX === '1') {
   args.push('--no-sandbox');
 }
