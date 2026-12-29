@@ -66,11 +66,26 @@ const { webFrame } = require('electron');
         if ('deviceMemory' in navigator) {
           Object.defineProperty(navigator, 'deviceMemory', { get: () => 8, configurable: true });
         }
+        Object.defineProperty(navigator, 'webdriver', { get: () => false, configurable: true });
         Object.defineProperty(navigator, 'doNotTrack', { get: () => '1', configurable: true });
         Object.defineProperty(navigator, 'globalPrivacyControl', { get: () => true, configurable: true });
       } catch (_) {}
 
-      // 4. Blocage Battery Status API (vecteur de tracking connu)
+      // 4. Protection AudioContext Fingerprinting
+      try {
+        if (typeof AudioBuffer !== 'undefined' && AudioBuffer.prototype.getChannelData) {
+          const origGetChannelData = AudioBuffer.prototype.getChannelData;
+          AudioBuffer.prototype.getChannelData = function() {
+            const data = origGetChannelData.apply(this, arguments);
+            if (data && data.length > 0) {
+              data[0] = data[0] + (sessionSeed * 1e-4);
+            }
+            return data;
+          };
+        }
+      } catch (_) {}
+
+      // 5. Blocage Battery Status API (vecteur de tracking connu)
       try {
         if ('getBattery' in navigator) {
           navigator.getBattery = () => Promise.reject(new DOMException('Disabled by AegisOnion Privacy Policy', 'NotAllowedError'));

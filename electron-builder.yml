@@ -1,0 +1,40 @@
+appId: com.cyberanonymat.aegisonion
+productName: AegisOnion
+copyright: "Copyright © 2026 Belalingbi Steve (CyberAnonymat Project)"
+directories:
+  output: dist
+  buildResources: .
+files:
+  - src/**/*
+  - scripts/**/*
+  - extension/**/*
+  - Logo.png
+  - package.json
+  - LICENSE
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+        - arm64
+    - target: portable
+      arch:
+        - x64
+  icon: Logo.png
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+linux:
+  target:
+    - AppImage
+    - deb
+  category: Network
+  icon: Logo.png
+  maintainer: "Belalingbi Steve <belalingbi@gmail.com>"
+mac:
+  target:
+    - dmg
+    - zip
+  category: public.app-category.utilities
+  icon: Logo.png
+  hardenedRuntime: true

@@ -34,3 +34,15 @@ logs/
 Thumbs.db
 .vscode/
 .idea/
+
+# Python & Android
+__pycache__/
+*.pyc
+android/.gradle/
+android/build/
+android/app/build/
+*.apk
+*.aab
+
+# Nested clone directory
+AegisOnion/

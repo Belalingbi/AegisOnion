@@ -55,6 +55,25 @@ if (!Array.isArray(blocklist) || blocklist.length === 0) {
   findings.push('extension/rules/blocklist_core.json -> doit contenir au moins une règle');
 }
 
+// Vérifications de durcissement Electron & Android
+const mainJs = fs.readFileSync(path.join(ROOT, 'src', 'main', 'main.js'), 'utf8');
+for (const required of ['isTrustedUiSender', 'certificate-error', 'setWindowOpenHandler', 'will-attach-webview']) {
+  if (!mainJs.includes(required)) {
+    findings.push(`src/main/main.js -> primitive de durcissement manquante : ${required}`);
+  }
+}
+
+const androidManifestPath = path.join(ROOT, 'android', 'app', 'src', 'main', 'AndroidManifest.xml');
+if (fs.existsSync(androidManifestPath)) {
+  const androidManifest = fs.readFileSync(androidManifestPath, 'utf8');
+  if (!androidManifest.includes('android:usesCleartextTraffic="false"')) {
+    findings.push('android/AndroidManifest.xml -> usesCleartextTraffic="false" requis');
+  }
+  if (!androidManifest.includes('android:allowBackup="false"')) {
+    findings.push('android/AndroidManifest.xml -> allowBackup="false" requis');
+  }
+}
+
 if (findings.length > 0) {
   console.error('❌ Échec de l’analyse statique de sécurité :');
   for (const f of findings) console.error(' -', f);

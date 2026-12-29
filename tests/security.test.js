@@ -109,4 +109,12 @@ print("OK")
     const out = execFileSync('python', ['-c', pyScript], { encoding: 'utf8' }).trim();
     assert.equal(out, 'OK');
   });
+
+  it('vérifie la configuration multi-plateforme (Windows, Linux, macOS, Android)', () => {
+    const fs = require('node:fs');
+    const root = path.join(__dirname, '..');
+    assert.equal(fs.existsSync(path.join(root, 'electron-builder.yml')), true);
+    assert.equal(fs.existsSync(path.join(root, 'android', 'app', 'src', 'main', 'AndroidManifest.xml')), true);
+    assert.equal(fs.existsSync(path.join(root, 'android', 'app', 'src', 'main', 'java', 'com', 'cyberanonymat', 'aegisonion', 'SecurityPolicy.kt')), true);
+  });
 });

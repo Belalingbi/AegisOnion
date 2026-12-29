@@ -32,14 +32,14 @@
 
 ---
 
-## 🚀 Installation et Lancement (pour tous les utilisateurs)
+## 🚀 Installation et Lancement (Windows, Linux, macOS & Android)
 
-### Prérequis
+### Prérequis (Bureau : Windows / Linux / macOS)
 - **Node.js** `>= 20` (testé sur `v25.8.1`)
 - **Python** `>= 3.10` (optionnel, pour le Native Messaging Host)
 - **Tor** (optionnel, requis uniquement pour le routage réseau du Mode Anonyme sur `127.0.0.1:9050` ou Tor Browser sur `127.0.0.1:9150`)
 
-### Démarrage rapide
+### Démarrage rapide (Windows, Linux, macOS)
 
 ```bash
 git clone https://github.com/Belalingbi/AegisOnion.git
@@ -47,6 +47,20 @@ cd AegisOnion
 npm install
 npm start
 ```
+
+> **Note Linux :** si le noyau désactive les *unprivileged user namespaces*, vous pouvez lancer avec `AEGISONION_NO_SANDBOX=1 npm start` (le sandbox reste activé par défaut partout ailleurs).
+
+### Empaquetage / Installateurs (Windows, Linux, macOS)
+
+```bash
+npm run build:win    # Génère l'installateur NSIS (.exe) et version Portable dans dist/
+npm run build:linux  # Génère AppImage et paquet .deb dans dist/
+npm run build:mac    # Génère .dmg et .zip macOS dans dist/
+```
+
+### 📱 Android (`android/` & Extension MV3)
+- **Application Android native durcie (`android/`)** : WebView durci en Kotlin (`usesCleartextTraffic="false"`, blocage trackers, `.onion` via **Orbot** SOCKS5 `127.0.0.1:9050`, Mode Quarantaine No-JS, rejet strict SSL/TLS). Voir [android/README.md](android/README.md).
+- **Extension MV3 sur Android** : Chargez `extension/` dans **Kiwi Browser** ou **Microsoft Edge Canary** (Developer Mode) avec **Orbot**.
 
 ### Tests de sécurité & Audit
 

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#0B0F17">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="8dp"
+        android:background="#111827">
+
+        <EditText
+            android:id="@+id/urlInput"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:hint="URL ou recherche DuckDuckGo..."
+            android:textColor="#F9FAFB"
+            android:textColorHint="#9CA3AF"
+            android:inputType="textUri"
+            android:imeOptions="actionGo"
+            android:singleLine="true" />
+
+        <Button
+            android:id="@+id/btnGo"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:text="Go" />
+
+        <Button
+            android:id="@+id/btnPurge"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:text="Purge" />
+    </LinearLayout>
+
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#0F172A">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:padding="4dp">
+
+            <Button android:id="@+id/modeStandard" android:layout_width="wrap_content" android:layout_height="36dp" android:text="Standard" />
+            <Button android:id="@+id/modeContainer" android:layout_width="wrap_content" android:layout_height="36dp" android:text="Conteneur" />
+            <Button android:id="@+id/modeAnonymous" android:layout_width="wrap_content" android:layout_height="36dp" android:text="Anonyme (Tor)" />
+            <Button android:id="@+id/modeQuarantine" android:layout_width="wrap_content" android:layout_height="36dp" android:text="Quarantaine (No-JS)" />
+        </LinearLayout>
+    </HorizontalScrollView>
+
+    <TextView
+        android:id="@+id/statusBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="6dp"
+        android:textSize="12sp"
+        android:textColor="#38BDF8"
+        android:background="#090D16"
+        android:text="Mode Standard (Shields actifs)" />
+
+    <WebView
+        android:id="@+id/webView"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+</LinearLayout>

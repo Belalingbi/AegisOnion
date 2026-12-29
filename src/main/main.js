@@ -1,7 +1,7 @@
 'use strict';
 
 const path = require('path');
-const { app, BrowserWindow, ipcMain, session } = require('electron');
+const { app, BrowserWindow, ipcMain, session, nativeImage } = require('electron');
 const {
   BROWSER_MODES,
   getModeConfig,
@@ -30,6 +30,9 @@ app.commandLine.appendSwitch('disable-features', 'AutofillServerCommunication,In
 
 // Stockage local isolé dans le dossier utilisateur (zéro télémétrie)
 app.setPath('userData', path.join(app.getPath('appData'), 'AegisOnion'));
+if (process.platform === 'win32') {
+  app.setAppUserModelId('com.cyberanonymat.aegisonion');
+}
 
 const torBridge = new TorBridge();
 const configuredPartitions = new Map();
@@ -187,7 +190,9 @@ async function configureSessionPartition(modeId, containerId = 'default') {
     const headers = { ...details.responseHeaders };
     headers['X-Content-Type-Options'] = ['nosniff'];
     if (mode.id === 'quarantine') {
-      headers['Content-Security-Policy'] = ["script-src 'none'; object-src 'none';"];
+      headers['Content-Security-Policy'] = [
+        "script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';"
+      ];
     }
     callback({ responseHeaders: headers });
   });
@@ -220,13 +225,20 @@ async function purgeSessionPartition(partition) {
 }
 
 function createMainWindow() {
+  const iconPath = path.join(__dirname, '..', '..', 'Logo.png');
+  const appIcon = nativeImage.createFromPath(iconPath);
+
+  if (process.platform === 'darwin' && app.dock && !appIcon.isEmpty()) {
+    app.dock.setIcon(appIcon);
+  }
+
   mainWindow = new BrowserWindow({
     width: 1360,
     height: 860,
     minWidth: 960,
     minHeight: 620,
     title: 'AegisOnion — Navigateur Sécurisé & Anonyme',
-    icon: path.join(__dirname, '..', '..', 'Logo.png'),
+    icon: appIcon.isEmpty() ? iconPath : appIcon,
     backgroundColor: '#0b0f17',
     autoHideMenuBar: true,
     webPreferences: {
@@ -292,11 +304,69 @@ function createMainWindow() {
   mainWindow.loadFile(path.join(__dirname, '..', 'renderer', 'index.html'));
 }
 
+// --- Durcissement global de tous les WebContents (anti-popup, anti-fuite, anti-MITM) ---
+app.on('web-contents-created', (_event, contents) => {
+  if (contents.getType() === 'webview') {
+    // Bloquer toute ouverture de fenêtre/popup non contrôlée
+    contents.setWindowOpenHandler(() => ({ action: 'deny' }));
+
+    const validateWebviewNavigation = (navEvent, targetUrl) => {
+      if (targetUrl === 'about:blank') return;
+      const ses = contents.session;
+      let modeId = 'standard';
+      for (const [part, mId] of configuredPartitions.entries()) {
+        if (session.fromPartition(part) === ses) {
+          modeId = mId;
+          break;
+        }
+      }
+      const mode = getModeConfig(modeId);
+      const check = normalizeAndValidateUrl(targetUrl, {
+        httpsFirst: mode.httpsFirst,
+        allowOnion: mode.torProxy
+      });
+      if (!check.valid) {
+        navEvent.preventDefault();
+        notifyUi('aegis:blocked-request', {
+          partition: mode.partition,
+          url: targetUrl,
+          reason: check.reason || 'Navigation bloquée'
+        });
+      }
+    };
+
+    contents.on('will-navigate', validateWebviewNavigation);
+    contents.on('will-redirect', validateWebviewNavigation);
+  }
+});
+
+// Rejet strict de toute erreur de certificat TLS (zéro bypass MITM)
+app.on('certificate-error', (event, _webContents, url, error, _certificate, callback) => {
+  event.preventDefault();
+  callback(false);
+  notifyUi('aegis:blocked-request', {
+    url,
+    reason: `Certificat TLS rejeté (${error})`
+  });
+});
+
+function isTrustedUiSender(event) {
+  if (!mainWindow || mainWindow.isDestroyed()) return false;
+  if (!event || event.sender !== mainWindow.webContents) return false;
+  const senderUrl = event.senderFrame && event.senderFrame.url ? event.senderFrame.url : '';
+  return senderUrl.startsWith('file://');
+}
+
 // --- Enregistrement des handlers IPC sécurisés ---
 function registerIpcHandlers() {
-  ipcMain.handle('aegis:get-modes', () => BROWSER_MODES);
+  ipcMain.handle('aegis:get-modes', (event) => {
+    if (!isTrustedUiSender(event)) throw new Error('IPC sender non autorisé');
+    return BROWSER_MODES;
+  });
 
-  ipcMain.handle('aegis:validate-url', (_event, { rawUrl, modeId }) => {
+  ipcMain.handle('aegis:validate-url', (event, payload) => {
+    if (!isTrustedUiSender(event)) throw new Error('IPC sender non autorisé');
+    const { rawUrl, modeId } = payload && typeof payload === 'object' ? payload : {};
     const mode = getModeConfig(modeId);
     return normalizeAndValidateUrl(rawUrl, {
       httpsFirst: mode.httpsFirst,
@@ -304,39 +374,50 @@ function registerIpcHandlers() {
     });
   });
 
-  ipcMain.handle('aegis:configure-partition', async (_event, { modeId, containerId }) => {
+  ipcMain.handle('aegis:configure-partition', async (event, payload) => {
+    if (!isTrustedUiSender(event)) throw new Error('IPC sender non autorisé');
+    const { modeId, containerId } = payload && typeof payload === 'object' ? payload : {};
     const result = await configureSessionPartition(modeId, containerId);
     return { partition: result.partition, mode: result.mode };
   });
 
-  ipcMain.handle('aegis:tor-status', async () => {
+  ipcMain.handle('aegis:tor-status', async (event) => {
+    if (!isTrustedUiSender(event)) throw new Error('IPC sender non autorisé');
     return torBridge.detectTorDaemon();
   });
 
-  ipcMain.handle('aegis:rotate-identity', async () => {
+  ipcMain.handle('aegis:rotate-identity', async (event) => {
+    if (!isTrustedUiSender(event)) throw new Error('IPC sender non autorisé');
     await purgeSessionPartition(BROWSER_MODES.anonymous.partition);
     return torBridge.requestNewNym();
   });
 
-  ipcMain.handle('aegis:purge-partition', async (_event, { partition }) => {
+  ipcMain.handle('aegis:purge-partition', async (event, payload) => {
+    if (!isTrustedUiSender(event)) throw new Error('IPC sender non autorisé');
+    const { partition } = payload && typeof payload === 'object' ? payload : {};
     if (typeof partition !== 'string' || !partition.includes('aegis-')) {
       return { purged: false, reason: 'Partition non autorisée' };
     }
     return purgeSessionPartition(partition);
   });
 
-  ipcMain.handle('aegis:get-stats', (_event, { partition }) => {
+  ipcMain.handle('aegis:get-stats', (event, payload) => {
+    if (!isTrustedUiSender(event)) throw new Error('IPC sender non autorisé');
+    const { partition } = payload && typeof payload === 'object' ? payload : {};
     return getOrCreateStats(partition || BROWSER_MODES.standard.partition);
   });
 
-  ipcMain.handle('aegis:set-shields', (_event, { partition, enabled }) => {
+  ipcMain.handle('aegis:set-shields', (event, payload) => {
+    if (!isTrustedUiSender(event)) throw new Error('IPC sender non autorisé');
+    const { partition, enabled } = payload && typeof payload === 'object' ? payload : {};
     const stats = getOrCreateStats(partition || BROWSER_MODES.standard.partition);
     stats.shieldsEnabled = Boolean(enabled);
     return { shieldsEnabled: stats.shieldsEnabled };
   });
 
-  ipcMain.handle('aegis:compute-risk', (_event, payload) => {
-    return computePageRiskScore(payload || {});
+  ipcMain.handle('aegis:compute-risk', (event, payload) => {
+    if (!isTrustedUiSender(event)) throw new Error('IPC sender non autorisé');
+    return computePageRiskScore(payload && typeof payload === 'object' ? payload : {});
   });
 }
 
