@@ -1,0 +1,46 @@
+{
+  "manifest_version": 3,
+  "name": "CyberAnonymat Guard",
+  "version": "1.0.0",
+  "description": "Contrôle Shields, isolation, anti-empreinte et supervision du circuit anonyme pour AegisOnion.",
+  "permissions": [
+    "declarativeNetRequest",
+    "storage",
+    "tabs",
+    "privacy"
+  ],
+  "optional_permissions": [
+    "nativeMessaging"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background/service_worker.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "CyberAnonymat Guard"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content/anti_fingerprint.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    }
+  ],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "blocklist_core",
+        "enabled": true,
+        "path": "rules/blocklist_core.json"
+      }
+    ]
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none';"
+  }
+}

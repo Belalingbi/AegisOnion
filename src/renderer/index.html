@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AegisOnion — Navigateur Sécurisé &amp; Anonyme</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Barre d'onglets -->
+    <header class="tab-bar">
+      <div class="brand-mini" title="AegisOnion — CyberAnonymat Project">
+        <img src="../../Logo.png" alt="AegisOnion" class="brand-logo" />
+        <span class="brand-name">AegisOnion</span>
+      </div>
+      <div id="tabs-container" class="tabs-container"></div>
+      <button id="btn-new-tab" class="icon-btn" title="Nouvel onglet (Ctrl+T)">+</button>
+    </header>
+
+    <!-- Barre de navigation & contrôles sécurité -->
+    <nav class="nav-bar">
+      <div class="nav-controls">
+        <button id="btn-back" class="icon-btn" title="Précédent">&#8592;</button>
+        <button id="btn-forward" class="icon-btn" title="Suivant">&#8594;</button>
+        <button id="btn-reload" class="icon-btn" title="Actualiser">&#8635;</button>
+        <button id="btn-home" class="icon-btn" title="Accueil sécurisé">&#8962;</button>
+      </div>
+
+      <form id="omnibox-form" class="omnibox-wrap">
+        <span id="tls-badge" class="tls-badge tls-neutral" title="État TLS &amp; Sécurité">LOCAL</span>
+        <input
+          id="omnibox-input"
+          type="text"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="Saisir une URL sécurisée ou rechercher (DuckDuckGo)..."
+        />
+        <span id="risk-badge" class="risk-badge risk-low" title="Score de risque de la page">Risque: 0</span>
+      </form>
+
+      <div class="mode-switcher" role="group" aria-label="Mode de navigation">
+        <button class="mode-btn active" data-mode="standard" title="Navigation rapide avec Shields actifs">Standard</button>
+        <button class="mode-btn" data-mode="container" title="Onglet isolé (cookies/stockage séparés)">Conteneur</button>
+        <button class="mode-btn" data-mode="anonymous" title="Routage Tor SOCKS5h + WebRTC bloqué">Anonyme Tor</button>
+        <button class="mode-btn" data-mode="quarantine" title="Lecture seule sans JavaScript ni WASM">Quarantaine</button>
+      </div>
+
+      <div class="security-actions">
+        <button id="btn-shields" class="shields-btn" title="Tableau de bord Shields &amp; Cybersécurité">
+          🛡️ <span id="shields-count">0</span>
+        </button>
+        <button id="btn-new-identity" class="identity-btn" title="Nouvelle Identité (Rotation Tor + Purge session)">
+          ♻ Identité
+        </button>
+      </div>
+    </nav>
+
+    <!-- Bandeau d'alerte / statut -->
+    <div id="status-banner" class="status-banner hidden">
+      <span id="status-banner-text"></span>
+      <button id="status-banner-close" class="banner-close">✕</button>
+    </div>
+
+    <!-- Zone principale : Page d'accueil locale + Webviews isolées -->
+    <main id="viewport" class="viewport">
+      <section id="home-view" class="home-view">
+        <div class="home-hero">
+          <img src="../../Logo.png" alt="Logo AegisOnion" class="home-logo" />
+          <h1>AegisOnion</h1>
+          <p class="home-subtitle">
+            Navigateur web universel durci — Ergonomie moderne, isolation multi-profils, Shields actifs &amp; anonymisation Tor.
+          </p>
+          <div class="mode-pills-summary">
+            <span class="pill pill-standard">✔ Standard : Shields + HTTPS-First</span>
+            <span class="pill pill-container">✔ Conteneur : StoragePartition isolée</span>
+            <span class="pill pill-anonymous">✔ Anonyme : Tor SOCKS5h Fail-Closed</span>
+            <span class="pill pill-quarantine">✔ Quarantaine : Zéro JS / Zéro WASM</span>
+          </div>
+        </div>
+
+        <div class="quick-links">
+          <button class="quick-card" data-url="https://duckduckgo.com">
+            <strong>DuckDuckGo</strong>
+            <span>Recherche sans pistage</span>
+          </button>
+          <button class="quick-card" data-url="https://www.startpage.com">
+            <strong>Startpage</strong>
+            <span>Résultats privés</span>
+          </button>
+          <button class="quick-card" data-url="https://check.torproject.org">
+            <strong>Check Tor</strong>
+            <span>Vérifier le circuit Tor</span>
+          </button>
+          <button class="quick-card" data-url="https://privacytests.org">
+            <strong>PrivacyTests</strong>
+            <span>Audit anti-fuite &amp; empreinte</span>
+          </button>
+          <button class="quick-card" data-url="https://github.com/Belalingbi/">
+            <strong>GitHub Belalingbi</strong>
+            <span>Projet CyberAnonymat</span>
+          </button>
+        </div>
+
+        <footer class="home-footer">
+          <span>AegisOnion v1.0.0 — Belalingbi Steve (CyberAnonymat Project)</span>
+          <span>Zéro télémétrie externe • Sandbox &amp; Context Isolation activés</span>
+        </footer>
+      </section>
+
+      <div id="webviews-container" class="webviews-container"></div>
+
+      <!-- Panneau latéral Shields & Cybersécurité -->
+      <aside id="shields-drawer" class="shields-drawer hidden">
+        <div class="drawer-header">
+          <h2>🛡️ CyberAnonymat Guard</h2>
+          <button id="btn-close-drawer" class="banner-close">✕</button>
+        </div>
+
+        <div class="drawer-section">
+          <div class="row-between">
+            <strong>Protection Shields</strong>
+            <label class="switch">
+              <input type="checkbox" id="toggle-shields" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <p class="muted" id="drawer-mode-desc"></p>
+        </div>
+
+        <div class="drawer-section stats-grid">
+          <div class="stat-box">
+            <span class="stat-val" id="stat-blocked">0</span>
+            <span class="stat-lbl">Trackers bloqués</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-val" id="stat-https">0</span>
+            <span class="stat-lbl">Mises à niveau HTTPS</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-val" id="stat-params">0</span>
+            <span class="stat-lbl">Params trackés retirés</span>
+          </div>
+        </div>
+
+        <div class="drawer-section">
+          <h3>Réseau &amp; Circuit Tor</h3>
+          <p id="tor-status-text" class="tor-status">Vérification...</p>
+          <div class="drawer-btn-group">
+            <button id="btn-check-tor" class="btn-secondary">Tester Tor</button>
+            <button id="btn-purge-session" class="btn-danger">Purger session</button>
+          </div>
+        </div>
+
+        <div class="drawer-section">
+          <h3>Analyse de risque</h3>
+          <p id="risk-details-text" class="muted">Aucune menace détectée.</p>
+        </div>
+
+        <div class="drawer-section">
+          <h3>Derniers domaines bloqués</h3>
+          <ul id="blocked-list" class="blocked-list"></ul>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "org.cyberanonymat.aegisonion",
+  "description": "AegisOnion Native Messaging Host (Tor Circuit & Security Control)",
+  "path": "host.py",
+  "type": "stdio",
+  "allowed_origins": [
+    "chrome-extension://REPLACE_WITH_SIGNED_EXTENSION_ID/"
+  ]
+}

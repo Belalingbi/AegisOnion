@@ -1,0 +1,49 @@
+{
+  "name": "aegisonion",
+  "version": "1.0.0",
+  "description": "AegisOnion — Navigateur web universel durci pour la cybersécurité, l'isolation multi-profils, le blocage actif (Shields) et l'anonymisation réseau Tor.",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "node scripts/launch.js",
+    "test": "node --test tests/*.test.js",
+    "test:security": "node --test tests/security.test.js",
+    "lint": "node scripts/security-lint.js",
+    "audit:deps": "npm audit --audit-level=moderate"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Belalingbi/AegisOnion.git"
+  },
+  "keywords": [
+    "browser",
+    "cybersecurity",
+    "privacy",
+    "tor",
+    "onion",
+    "anti-fingerprinting",
+    "hardened",
+    "electron",
+    "manifest-v3",
+    "aegisonion",
+    "cyberanonymat"
+  ],
+  "author": {
+    "name": "Belalingbi Steve",
+    "email": "belalingbi@gmail.com",
+    "url": "https://github.com/Belalingbi/"
+  },
+  "contributors": [
+    {
+      "name": "Belalingbi Steve (CyberAnonymat Project)",
+      "email": "cyberanonymat@gmail.com"
+    },
+    {
+      "name": "Belalingbi Steve",
+      "email": "belalingbi@europe.com"
+    }
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^35.0.0"
+  }
+}

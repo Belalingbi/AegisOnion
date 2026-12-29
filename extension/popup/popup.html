@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>CyberAnonymat Guard</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="popup">
+    <h1>🛡️ CyberAnonymat Guard</h1>
+    <p class="subtitle">Extension compagnon AegisOnion</p>
+
+    <div class="card">
+      <label for="security-level">Niveau de sécurité</label>
+      <select id="security-level">
+        <option value="standard">Standard (Shields)</option>
+        <option value="safer">Safer (Anti-Fingerprinting)</option>
+        <option value="safest">Safest (Maximal)</option>
+      </select>
+    </div>
+
+    <div class="card">
+      <div class="status-line">
+        <span>Circuit Tor :</span>
+        <strong id="circuit-status">Vérification...</strong>
+      </div>
+      <button id="btn-rotate">♻ Nouvelle Identité</button>
+    </div>
+
+    <p id="feedback" class="feedback"></p>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
